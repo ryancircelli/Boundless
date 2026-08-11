@@ -745,8 +745,15 @@ public final class QuestData {
             }
         } catch (Throwable ignored) {}
 
+        // No lastWorldId != null check here: worldId is null on a multiplayer
+        // client, because getSingleplayerServer() returns null. Requiring it to be
+        // non-null made this early return unreachable on every multiplayer client,
+        // so each call fell through to a full questpack reload -- walking the
+        // resource packs, stat-ing files inside mod jars and re-parsing the JSON.
+        // PinnedQuestHud calls this from RenderGuiEvent.Post, so that ran once per
+        // frame. Objects.equals already handles null == null, and the
+        // !QUESTS.isEmpty() && loadedClient conditions cover the first load.
         if (!forceReload && !QUESTS.isEmpty()
-                && lastWorldId != null
                 && Objects.equals(lastWorldId, worldId)
                 && loadedClient) {
             return;
